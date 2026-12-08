@@ -20,13 +20,13 @@ func TcpPortSweep(target string, optVVerbose *bool) ([]nmap.Host, error) {
 	ctx, cancel := common.CreateContext()
 	defer cancel()
 
-	// Equivalent to `nmap -p1-65535 --min-rate=2000 --privileged <target>` with 15-min timeout
+	// Equivalent to `nmap -p1-65535 --min-rate=300 --max-rate=1000 --privileged <target>` with 15-min timeout
 	options := []nmap.Option{
 		nmap.WithTargets(target),
 		nmap.WithPorts(allTcpPorts),
 		nmap.WithPrivileged(),
 	}
-	options = append(options, common.RateOptions(common.FastMinRate)...)
+	options = append(options, common.RateOptions(common.SweepRate)...)
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
 	if err != nil {
@@ -40,6 +40,7 @@ func TcpPortSweep(target string, optVVerbose *bool) ([]nmap.Host, error) {
 		Ports:     allTcpPorts,
 		StartedAt: startedAt,
 		Scanner:   scanner,
+		Sweep:     true,
 	}, result, warnings, err, optVVerbose); err != nil {
 		return nil, fmt.Errorf("unable to run nmap scan: %w", err)
 	}
@@ -53,13 +54,13 @@ func SlowerTcpPortSweep(target string, optVVerbose *bool) ([]nmap.Host, error) {
 	ctx, cancel := common.CreateContext()
 	defer cancel()
 
-	// Equivalent to `nmap -p1-65535 --min-rate=500 --privileged <target>` with 15-min timeout
+	// Equivalent to `nmap -p1-65535 --min-rate=100 --max-rate=300 --privileged <target>` with 15-min timeout
 	options := []nmap.Option{
 		nmap.WithTargets(target),
 		nmap.WithPorts(allTcpPorts),
 		nmap.WithPrivileged(),
 	}
-	options = append(options, common.RateOptions(common.DefaultMinRate)...)
+	options = append(options, common.RateOptions(common.SlowSweepRate)...)
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
 	if err != nil {
@@ -73,6 +74,7 @@ func SlowerTcpPortSweep(target string, optVVerbose *bool) ([]nmap.Host, error) {
 		Ports:     allTcpPorts,
 		StartedAt: startedAt,
 		Scanner:   scanner,
+		Sweep:     true,
 	}, result, warnings, err, optVVerbose); err != nil {
 		return nil, fmt.Errorf("unable to run nmap scan: %w", err)
 	}
@@ -95,7 +97,7 @@ func TcpPortSweepWithTopPorts(target string, optTopPorts *string, optVVerbose *b
 		nmap.WithTargets(target),
 		nmap.WithPrivileged(),
 	}
-	options = append(options, common.RateOptions(common.FastMinRate)...)
+	options = append(options, common.RateOptions(common.SweepRate)...)
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
 	if err != nil {
@@ -109,6 +111,7 @@ func TcpPortSweepWithTopPorts(target string, optTopPorts *string, optVVerbose *b
 		Ports:     fmt.Sprintf("top-%d", topPorts),
 		StartedAt: startedAt,
 		Scanner:   scanner,
+		Sweep:     true,
 	}, result, warnings, err, optVVerbose); err != nil {
 		return nil, fmt.Errorf("unable to run nmap scan: %w", err)
 	}

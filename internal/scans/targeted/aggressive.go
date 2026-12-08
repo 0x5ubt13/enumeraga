@@ -26,7 +26,7 @@ func IndividualPortScanner(target, port, outFile string, OptVVerbose *bool) erro
 		nmap.WithSkipHostDiscovery(),
 		nmap.WithVerbosity(2),
 	}
-	options = append(options, common.RateOptions(common.DefaultMinRate)...)
+	options = append(options, common.RateOptions(common.TargetedRate)...)
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
 	if err != nil {
@@ -75,7 +75,7 @@ func FullAggressiveScan(target, ports, outFile string, OptVVerbose *bool) error 
 		nmap.WithSkipHostDiscovery(),
 		nmap.WithVerbosity(2),
 	}
-	options = append(options, common.RateOptions(common.DefaultMinRate)...)
+	options = append(options, common.RateOptions(common.TargetedRate)...)
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
 	if err != nil {

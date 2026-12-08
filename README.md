@@ -73,7 +73,7 @@ Give `enumeraga infra` either a single IP address or a file containing a list of
 
     Options:
     -b, --brute          Activate all fuzzing and bruteforce in the tool
-    -g, --gentle         Throttle scans and tools for a gentler scan profile
+    -g, --gentle         Throttle scans and tools for a gentler scan profile (not compatible with --rate or --concurrency)
     -h, --help           Display this help and exit
     -i, --install        Only try to install pre-requisite tools and exit
     -n, --nmap-only      Activate nmap scans only and ignore all other tools
@@ -86,7 +86,7 @@ Give `enumeraga infra` either a single IP address or a file containing a list of
     -V, --vv             Flood your terminal with plenty of verbosity!
         --bounded        Enforce a strict scan contract: single target, no port widening, no re-sweeps
         --ports SPEC     Scan exactly these ports, e.g. '80,443' or '80,U:53' (implies --bounded)
-        --rate N         Cap requests/packets per second (implies --bounded)
+        --rate N         Cap requests/packets per second (implies --bounded; not compatible with --gentle)
         --concurrency N  Maximum simultaneous tool processes (implies --bounded)
         --max-runtime N  Wall-clock limit in seconds for the whole run (implies --bounded)
         --allow-multi-target       Permit a targets file or CIDR range under --bounded

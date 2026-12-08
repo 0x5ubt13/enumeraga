@@ -29,7 +29,7 @@ func IndividualPortScannerWithNSEScripts(target, port, outFile, scripts string, 
 		nmap.WithSkipHostDiscovery(),
 		nmap.WithVerbosity(2),
 	}
-	options = append(options, common.RateOptions(common.DefaultMinRate)...)
+	options = append(options, common.RateOptions(common.TargetedRate)...)
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
 	if err != nil {
@@ -81,7 +81,7 @@ func IndividualPortScannerWithNSEScriptsAndScriptArgs(target, port, outFile, scr
 		nmap.WithSkipHostDiscovery(),
 		nmap.WithVerbosity(2),
 	}
-	options = append(options, common.RateOptions(common.DefaultMinRate)...)
+	options = append(options, common.RateOptions(common.TargetedRate)...)
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
 	if err != nil {
@@ -133,7 +133,7 @@ func IndividualUDPPortScannerWithNSEScripts(target, port, outFile, scripts strin
 		nmap.WithSkipHostDiscovery(),
 		nmap.WithVerbosity(2),
 	}
-	options = append(options, common.RateOptions(common.DefaultMinRate)...)
+	options = append(options, common.RateOptions(common.TargetedRate)...)
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
 	if err != nil {

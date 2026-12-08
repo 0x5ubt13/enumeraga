@@ -18,7 +18,7 @@ var (
 	OptBrute = getopt.BoolLong("brute", 'b', "Activate all fuzzing and bruteforce in the tool.")
 
 	// OptGentle throttles scans and tools for a gentler profile
-	OptGentle = getopt.BoolLong("gentle", 'g', "Throttle scans and tools for a gentler scan profile.")
+	OptGentle = getopt.BoolLong("gentle", 'g', "Throttle scans and tools for a gentler scan profile. Not compatible with --rate or --concurrency.")
 
 	// Specify custom DNS servers.
 	// Default option: -n
@@ -67,7 +67,7 @@ var (
 	OptPorts = getopt.StringLong("ports", 0, "", "Scan exactly these ports and no others, e.g. '80,443' or '80,U:53'. Implies --bounded.")
 
 	// OptRate caps requests per second (packets per second for nmap).
-	OptRate = getopt.IntLong("rate", 0, 0, "Cap requests/packets per second. Implies --bounded.")
+	OptRate = getopt.IntLong("rate", 0, 0, "Cap requests/packets per second. Implies --bounded. Not compatible with --gentle.")
 
 	// OptConcurrency caps how many tool processes run simultaneously.
 	OptConcurrency = getopt.IntLong("concurrency", 0, 0, "Maximum simultaneous tool processes. Implies --bounded.")

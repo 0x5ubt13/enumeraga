@@ -54,7 +54,7 @@ func boundedScan(target, ports string, udp bool, optVVerbose *bool) ([]nmap.Host
 	if udp {
 		options = append(options, nmap.WithUDPScan())
 	}
-	options = append(options, common.RateOptions(common.FastMinRate)...)
+	options = append(options, common.RateOptions(common.SweepRate)...)
 
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
@@ -70,6 +70,7 @@ func boundedScan(target, ports string, udp bool, optVVerbose *bool) ([]nmap.Host
 		UDP:       udp,
 		StartedAt: startedAt,
 		Scanner:   scanner,
+		Sweep:     true,
 	}, result, warnings, err, optVVerbose); err != nil {
 		return nil, fmt.Errorf("unable to run nmap scan: %w", err)
 	}
