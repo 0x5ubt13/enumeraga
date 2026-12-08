@@ -18,14 +18,14 @@ func UdpPortSweep(target string, optVVerbose *bool) ([]nmap.Host, error) {
 	ctx, cancel := common.CreateContext()
 	defer cancel()
 
-	// Equivalent to `nmap -sU -p111,161,162,10161,10162,623 --min-rate=2000 --privileged <target>`
+	// Equivalent to `nmap -sU -p111,161,162,10161,10162,623 --min-rate=300 --max-rate=1000 --privileged <target>`
 	options := []nmap.Option{
 		nmap.WithTargets(target),
 		nmap.WithUDPScan(),
 		nmap.WithPorts(udpSweepPorts),
 		nmap.WithPrivileged(),
 	}
-	options = append(options, common.RateOptions(common.FastMinRate)...)
+	options = append(options, common.RateOptions(common.SweepRate)...)
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
 	if err != nil {
@@ -40,6 +40,7 @@ func UdpPortSweep(target string, optVVerbose *bool) ([]nmap.Host, error) {
 		UDP:       true,
 		StartedAt: startedAt,
 		Scanner:   scanner,
+		Sweep:     true,
 	}, result, warnings, err, optVVerbose); err != nil {
 		return nil, fmt.Errorf("unable to run nmap scan udpPortSweep: %w", err)
 	}
@@ -52,14 +53,14 @@ func SlowerUdpPortSweep(target string, optVVerbose *bool) ([]nmap.Host, error) {
 	ctx, cancel := common.CreateContext()
 	defer cancel()
 
-	// Equivalent to `nmap -sU -p111,161,162,10161,10162,623 --min-rate=500 --privileged <target>`
+	// Equivalent to `nmap -sU -p111,161,162,10161,10162,623 --min-rate=100 --max-rate=300 --privileged <target>`
 	options := []nmap.Option{
 		nmap.WithTargets(target),
 		nmap.WithUDPScan(),
 		nmap.WithPorts(udpSweepPorts),
 		nmap.WithPrivileged(),
 	}
-	options = append(options, common.RateOptions(common.DefaultMinRate)...)
+	options = append(options, common.RateOptions(common.SlowSweepRate)...)
 	startedAt := time.Now()
 	scanner, err := nmap.NewScanner(ctx, options...)
 	if err != nil {
@@ -74,6 +75,7 @@ func SlowerUdpPortSweep(target string, optVVerbose *bool) ([]nmap.Host, error) {
 		UDP:       true,
 		StartedAt: startedAt,
 		Scanner:   scanner,
+		Sweep:     true,
 	}, result, warnings, err, optVVerbose); err != nil {
 		return nil, fmt.Errorf("unable to run nmap scan udpPortSweep: %w", err)
 	}

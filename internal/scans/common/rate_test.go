@@ -48,7 +48,7 @@ func TestRateOptionsCountsByMode(t *testing.T) {
 			bounds.Active = b
 			utils.GentleMode = tt.gentle
 
-			if got := len(RateOptions(DefaultMinRate)); got != tt.want {
+			if got := len(RateOptions(TargetedRate)); got != tt.want {
 				t.Errorf("len(RateOptions()) = %d, want %d", got, tt.want)
 			}
 		})
@@ -121,7 +121,7 @@ func TestRateOptionsProduceTheRightNmapFlags(t *testing.T) {
 		}
 		bounds.Active = b
 
-		args := rateFlags(t, RateOptions(DefaultMinRate))
+		args := rateFlags(t, RateOptions(TargetedRate))
 		assertFlagValue(t, args, "--max-rate", "5")
 		assertNoFlag(t, args, "--min-rate")
 		assertNoFlag(t, args, "--max-parallelism")
@@ -134,7 +134,7 @@ func TestRateOptionsProduceTheRightNmapFlags(t *testing.T) {
 		}
 		bounds.Active = b
 
-		args := rateFlags(t, RateOptions(DefaultMinRate))
+		args := rateFlags(t, RateOptions(TargetedRate))
 		assertFlagValue(t, args, "--min-rate", "500")
 		assertNoFlag(t, args, "--max-rate")
 	})
@@ -146,7 +146,7 @@ func TestRateOptionsProduceTheRightNmapFlags(t *testing.T) {
 		}
 		bounds.Active = b
 
-		args := rateFlags(t, RateOptions(DefaultMinRate))
+		args := rateFlags(t, RateOptions(TargetedRate))
 		assertFlagValue(t, args, "--max-rate", "5")
 		assertFlagValue(t, args, "--max-parallelism", "2")
 		assertNoFlag(t, args, "--min-rate")

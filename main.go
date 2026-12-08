@@ -15,6 +15,7 @@ import (
 	"github.com/0x5ubt13/enumeraga/internal/progress"
 	"github.com/0x5ubt13/enumeraga/internal/runrecord"
 	"github.com/0x5ubt13/enumeraga/internal/scans"
+	"github.com/0x5ubt13/enumeraga/internal/scans/common"
 	"github.com/0x5ubt13/enumeraga/internal/utils"
 	"github.com/Ullaakut/nmap/v3"
 )
@@ -227,6 +228,10 @@ func singleTarget(target string, baseFilePath string) error {
 	}
 
 	utils.Target = target
+	// The sweep count is per host. Left over from the previous target in a
+	// targets file, it sent every later host straight to the slow sweep and
+	// denied it the re-sweep.
+	utils.TimesSwept = 0
 
 	// Make base dir for the target
 	targetPath := fmt.Sprintf("%s/%s/", baseFilePath, target)
@@ -236,6 +241,7 @@ func singleTarget(target string, baseFilePath string) error {
 			utils.ErrorMsg(err)
 		}
 	}
+	common.BeginTargetSweeps(targetPath)
 
 	// Perform ports sweep
 	utils.PrintCustomBiColourMsg("cyan", "yellow", "[*] Sweeping TCP and UDP ports on target '", target, "', please wait...")
@@ -281,7 +287,7 @@ func singleTarget(target string, baseFilePath string) error {
 		outFile := targetPath + "aggressive_scan"
 		commands.CallFullAggressiveScan(target, openPorts, outFile, checks.OptVVerbose)
 	} else {
-		return fmt.Errorf("no ports were found open")
+		return explainNoOpenPorts(target)
 	}
 
 	// Run ports iterator with the open ports found if nmap only flag not passed
@@ -292,6 +298,31 @@ func singleTarget(target string, baseFilePath string) error {
 	portsIterator.Run(openPortsSlice)
 
 	return nil
+}
+
+// explainNoOpenPorts prints what each sweep actually saw and returns an error
+// that carries the reading, rather than only reporting that nothing was found.
+func explainNoOpenPorts(target string) error {
+	outcomes := common.SweepOutcomes()
+	for _, o := range outcomes {
+		utils.PrintCustomBiColourMsg("yellow", "cyan", "[!] ", o.Name, ": ", common.Diagnose(o))
+	}
+
+	reason := "no ports were found open"
+	if len(outcomes) > 0 {
+		reason += ": " + common.Diagnose(outcomes[len(outcomes)-1])
+	}
+	// Firewalls, rate limiters and fragile devices can make a live host look
+	// empty, so an empty result is worth a second, gentler look before the
+	// operator moves on.
+	if common.LooksThrottled(outcomes) {
+		utils.PrintCustomBiColourMsg("yellow", "cyan", "[!] Probes to '", target, "' appear to have been dropped, which usually means a rate limiter or IPS rather than a closed host.")
+	}
+	utils.PrintCustomBiColourMsg("yellow", "cyan", "[!] No open ports found on '", target, "'. Before writing this host off, re-scan it more gently: '--gentle' for a polite timing profile, or '--rate <pps>' (e.g. '--rate 100') to cap the packet rate. The two cannot be combined. Use either when scanning sensitive or production infrastructure.")
+	if path := common.SweepLogPath(); path != "" {
+		utils.PrintCustomBiColourMsg("yellow", "cyan", "[*] nmap's warnings, host state and raw XML for each sweep are in ", path)
+	}
+	return fmt.Errorf("%s", reason)
 }
 
 // Wrapper of single target for multi-target
@@ -368,7 +399,7 @@ func multiTarget(targetsFile *string) {
 		utils.PrintCustomBiColourMsg("green", "yellow", "[+] Attacking target ", fmt.Sprint(i+1), " of ", fmt.Sprint(lines), ": ", target)
 		err = singleTarget(target, targetsBaseFilePath)
 		if err != nil {
-			utils.PrintCustomBiColourMsg("red", "yellow", "[-] No open ports were found in host '", target, "'. Aborting the rest of scans for this host")
+			utils.PrintCustomBiColourMsg("red", "yellow", "[-] Aborting the rest of scans for host '", target, "': ", err.Error())
 			continue
 		}
 
